@@ -10,7 +10,14 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schema.sql"
+#: schema.sql 随包发布：装到 site-packages 后落在包目录内；
+#: 源码布局（仓库根直接跑）下再回退到仓库根，两种布局都能找到。
+_SCHEMA_CANDIDATES = (
+    Path(__file__).resolve().parents[1] / "schema.sql",
+    Path(__file__).resolve().parents[2] / "schema.sql",
+)
+SCHEMA_PATH = next((p for p in _SCHEMA_CANDIDATES if p.is_file()), _SCHEMA_CANDIDATES[0])
+
 
 
 def now() -> str:
