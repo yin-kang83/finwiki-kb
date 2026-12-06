@@ -49,9 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     p_ev.add_argument("--db", required=True)
     p_ev.add_argument("--claim", required=True)
 
-    p_dep = sub.add_parser("deps", help="dependency DAG placeholder")
+    p_dep = sub.add_parser("deps", help="dependency DAG (from DEPENDS_ON edges)")
     p_dep.add_argument("--db", required=True)
     p_dep.add_argument("--formula", required=True)
+
+    p_cit = sub.add_parser("citations", help="citations of a node")
+    p_cit.add_argument("--db", required=True)
+    p_cit.add_argument("--node", required=True)
 
     args = parser.parse_args(argv)
     if args.cmd == "init":
@@ -90,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         conn = store.init_db(args.db)
         for row in queries.dependency_dag(conn, args.formula):
             print(row["id"])
+        return 0
+    if args.cmd == "citations":
+        conn = store.init_db(args.db)
+        for row in queries.citations_of(conn, args.node):
+            print(f"{row['src']}\t{row['label']}")
         return 0
     return 2
 
