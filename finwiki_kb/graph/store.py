@@ -51,6 +51,12 @@ def add_node(
     return node_id
 
 
+def set_node_hash(conn: sqlite3.Connection, node_id: str, hash_: str) -> str:
+    """更新节点的内容哈希（节点 id 保持稳定，内容变化用 hash 体现）。"""
+    conn.execute("UPDATE nodes SET hash = ? WHERE id = ?", (hash_, node_id))
+    return node_id
+
+
 def add_edge(
     conn: sqlite3.Connection,
     src: str,
